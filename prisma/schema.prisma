@@ -1,0 +1,56 @@
+// Prisma schema untuk SIDASI — sesuai PRD v3.0
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StatusSiswa {
+  AKTIF
+  ALUMNI
+  PINDAH
+  DO
+}
+
+model Siswa {
+  id           String      @id @default(cuid())
+  nama         String
+  nisn         String      @unique
+  jenisKelamin String // L/P
+  kelas        String // Kelas saat ini
+  jurusan      String?
+  alamat       String?
+  tanggalLahir DateTime?
+  fotoUrl      String?
+  status       StatusSiswa @default(AKTIF)
+  tahunMasuk   Int
+  tahunLulus   Int?
+  isDeleted    Boolean     @default(false) // Soft delete
+  deletedAt    DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  riwayatKelas RiwayatKelas[]
+
+  @@index([nama])
+  @@index([status, isDeleted])
+  @@index([kelas, status])
+  @@index([jurusan])
+}
+
+model RiwayatKelas {
+  id            String   @id @default(cuid())
+  siswaId       String
+  siswa         Siswa    @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  dariKelas     String
+  keKelas       String
+  tahunAjaran   String
+  tanggal       DateTime @default(now())
+  dilakukanOleh String?
+
+  @@index([siswaId])
+}
