@@ -304,6 +304,119 @@ Tambahkan ke **Task Scheduler** untuk backup rutin.
 
 ---
 
+## Update Aplikasi
+
+Ketika ada pembaharuan (commit baru) di repository, ikuti langkah berikut.
+
+### Debian 13 — One-liner
+
+Satu perintah untuk update lengkap (pull → install → migrate → build →
+restart), dengan backup otomatis sebelum mulai:
+
+```bash
+cd /opt/sidasi && sudo -u sidasi bash -c 'git pull && pg_dump -U sidasi sidasi | gzip > /backup/pre-update-$(date +%F_%H%M).sql.gz && npm ci && npx prisma migrate deploy && npm run build' && sudo systemctl restart sidasi
+```
+
+Penjelasan per bagian:
+
+| Bagian                                   | Fungsi                                        |
+| ---------------------------------------- | --------------------------------------------- |
+| `git pull`                               | Ambil kode terbaru dari GitHub                |
+| `pg_dump ... gzip > /backup/pre-update`  | Backup DB sebelum update (rollback aman)      |
+| `npm ci`                                 | Install dependency sesuai lockfile            |
+| `npx prisma migrate deploy`              | Terapkan migrasi DB baru (jika ada)           |
+| `npm run build`                          | Build produksi                                |
+| `systemctl restart sidasi`               | Muat versi baru                               |
+
+> `pg_dump` membutuhkan password database — gunakan variabel `PGPASSWORD`
+> bila perlu: `sudo -u sidasi bash -c 'export PGPASSWORD=...; git pull && ...'`.
+> Alternatif: simpan `~/.pgpass` dengan format
+> `localhost:5432:sidasi:sidasi:PASSWORD` lalu `chmod 600 ~/.pgpass`.
+
+### Debian 13 — Langkah demi langkah
+
+```bash
+cd /opt/sidasi
+
+# 1. Backup dulu (disarankan)
+pg_dump -U sidasi sidasi | gzip > /backup/pre-update-$(date +%F_%H%M).sql.gz
+
+# 2. Ambil kode terbaru
+sudo -u sidasi git pull
+
+# 3. Install dependency yang berubah
+sudo -u sidasi npm ci
+
+# 4. Terapkan migrasi database (jika ada file migrasi baru)
+sudo -u sidasi npx prisma migrate deploy
+
+# 5. Build ulang
+sudo -u sidasi npm run build
+
+# 6. Restart service
+sudo systemctl restart sidasi
+
+# 7. Verifikasi
+systemctl status sidasi
+curl -s -o /dev/null -w "%{http_code}" http://localhost:3000   # harus 200
+```
+
+### Windows
+
+```powershell
+cd C:\path\to\sidasi
+
+# 1. Backup
+pg_dump -U sidasi sidasi > pre-update-backup.sql
+
+# 2. Ambil kode terbaru
+git pull
+
+# 3. Install dependency
+npm ci
+
+# 4. Migrasi database (jika ada)
+npx prisma migrate deploy
+
+# 5. Build
+npm run build
+
+# 6. Restart service
+#    NSSM:  C:\nssm\nssm.exe restart sidasi
+#    PM2:   pm2 restart sidasi
+#    manual (lokal): tekan Ctrl+C lalu npm start
+```
+
+### Rollback jika terjadi masalah
+
+1. **Kembalikan kode ke versi sebelumnya:**
+
+   ```bash
+   # Debian
+   cd /opt/sidasi && sudo -u sidasi git log --oneline -5   # lihat commit
+   sudo -u sidasi git checkout <COMMIT_HASH>
+   sudo -u sidasi npm ci && sudo -u sidasi npm run build
+   sudo systemctl restart sidasi
+
+   # Windows
+   git log --oneline -5
+   git checkout <COMMIT_HASH>
+   npm ci && npm run build
+   # restart service (NSSM / PM2 / manual)
+   ```
+
+2. **Pulihkan database dari backup** (hanya jika migrasi baru bermasalah):
+
+   ```bash
+   # Debian — restore ke file backup
+   gunzip -c /backup/pre-update-XXXX.sql.gz | psql -U sidasi sidasi
+
+   # Windows
+   psql -U sidasi sidasi < pre-update-backup.sql
+   ```
+
+---
+
 ## Catatan Keamanan & Produksi
 
 1. **Ganti semua password default** pada `DATABASE_URL`.
@@ -313,21 +426,4 @@ Tambahkan ke **Task Scheduler** untuk backup rutin.
    di-deploy ke publik, pasang layer auth di depan (mis. reverse proxy auth,
    atau tambahkan fitur login).
 5. Backup database secara rutin dan uji pemulihannya.
-6. Perbarui aplikasi dengan:
-
-   ```bash
-   # Debian
-   cd /opt/sidasi && sudo -u sidasi git pull
-   sudo -u sidasi npm ci
-   sudo -u sidasi npx prisma migrate deploy
-   sudo -u sidasi npm run build
-   sudo systemctl restart sidasi
-
-   # Windows
-   cd sidasi && git pull
-   npm ci
-   npx prisma migrate deploy
-   npm run build
-   # restart service NSSM: C:\nssm\nssm.exe restart sidasi
-   # atau PM2: pm2 restart sidasi
-   ```
+6. Untuk update aplikasi, lihat bagian **[Update Aplikasi](#update-aplikasi)**.
