@@ -22,6 +22,8 @@ Dibangun dengan **Next.js 15 (App Router)**, **PostgreSQL**, dan **Prisma ORM**.
 - **Autentikasi** — login admin (session cookie HMAC + scrypt), proteksi
   halaman & API admin, logout
 - **Halaman Publik** — pencarian siswa untuk tamu (hanya foto, nama, kelas)
+- **PWA** — installable (manifest + ikon teal), service worker untuk
+  offline app shell; API tidak di-cache agar data tetap real-time
 
 ## Tech Stack
 
