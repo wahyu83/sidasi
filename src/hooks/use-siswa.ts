@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { api } from "@/lib/api-client";
 import type {
   PaginatedResult,
+  PublikSiswa,
   RiwayatKelas,
   Siswa,
   SiswaDetail,
@@ -232,5 +233,17 @@ export function useImportCsv() {
       qc.invalidateQueries({ queryKey: ["siswa"] });
       qc.invalidateQueries({ queryKey: ["alumni"] });
     },
+  });
+}
+
+/** Pencarian publik — hanya mengembalikan foto, nama, dan kelas. */
+export function useCariPublik(query: string) {
+  return useQuery({
+    queryKey: ["publik", "cari", query] as const,
+    queryFn: () =>
+      api.get<{ data: PublikSiswa[]; total: number }>(
+        `/api/publik?q=${encodeURIComponent(query)}`
+      ),
+    enabled: query.trim().length >= 3,
   });
 }

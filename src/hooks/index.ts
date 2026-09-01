@@ -12,6 +12,7 @@ export {
   useAlumniList,
   useUploadFoto,
   useImportCsv,
+  useCariPublik,
 } from "./use-siswa";
 export type {
   CreateSiswaInput,

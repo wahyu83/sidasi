@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowUpRight,
+  ExternalLink,
   GraduationCap,
   LayoutDashboard,
-  Users,
-  Upload,
-  ArrowUpRight,
-  UserRoundCheck,
   Menu,
+  Upload,
+  UserRoundCheck,
+  Users,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -66,6 +67,16 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           );
         })}
       </nav>
+
+      <div className="mt-2 border-t border-surface-100 px-3 pt-3">
+        <Link
+          href="/publik"
+          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-surface-600 transition-colors hover:bg-surface-100 hover:text-surface-900"
+        >
+          <ExternalLink className="size-4.5" />
+          Mode Publik
+        </Link>
+      </div>
 
       <div className="px-5 py-4">
         <div className="rounded-xl border border-surface-200 bg-surface-100/60 p-3">

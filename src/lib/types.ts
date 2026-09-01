@@ -79,3 +79,11 @@ export interface StatRingkasan {
   sebaranJurusan: { jurusan: string; jumlah: number }[];
   riwayatTerbaru: RiwayatKelas[];
 }
+
+/** Data aman untuk tampilan publik: hanya foto, nama, dan kelas. */
+export interface PublikSiswa {
+  id: string;
+  nama: string;
+  kelas: string;
+  fotoUrl: string | null;
+}
