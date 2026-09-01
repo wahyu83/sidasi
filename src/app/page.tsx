@@ -1,8 +1,9 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { GraduationCap, Search, Users } from "lucide-react";
+import { GraduationCap, Lock, Search, Users } from "lucide-react";
 import { useCariPublik } from "@/hooks";
 import type { PublikSiswa } from "@/lib/types";
 import { KelasBadge, Spinner } from "@/components/ui";
@@ -56,6 +57,15 @@ function PublikContent() {
             <p className="text-[11px] text-surface-500">
               Sistem Informasi Data Siswa
             </p>
+          </div>
+          <div className="ml-auto">
+            <Link
+              href="/login"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-surface-300 bg-white px-4 text-sm font-semibold text-surface-700 shadow-sm transition-colors hover:bg-surface-50"
+            >
+              <Lock className="size-4" />
+              Login
+            </Link>
           </div>
         </div>
       </header>
