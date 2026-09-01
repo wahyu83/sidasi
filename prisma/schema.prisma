@@ -54,3 +54,14 @@ model RiwayatKelas {
 
   @@index([siswaId])
 }
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  nama         String
+  role         String   @default("ADMIN") // ADMIN / STAFF
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

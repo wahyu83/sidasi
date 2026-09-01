@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { GraduationCap, Lock, LogIn, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui";
+import { api } from "@/lib/api-client";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,7 +14,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!username.trim() || !password.trim()) {
@@ -22,17 +23,16 @@ export default function LoginPage() {
     }
 
     setLoading(true);
-    // Autentikasi penuh belum tersedia (roadmap PRD).
-    // Simulasi login: username "admin" dan password apa pun yang tidak kosong.
-    setTimeout(() => {
+    try {
+      await api.post("/api/auth/login", { username, password });
+      toast.success("Login berhasil");
+      router.push("/dashboard");
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Login gagal");
+    } finally {
       setLoading(false);
-      if (username.trim().toLowerCase() === "admin") {
-        toast.success("Login berhasil");
-        router.push("/dashboard");
-      } else {
-        toast.error("Username atau password salah");
-      }
-    }, 600);
+    }
   };
 
   return (

@@ -110,6 +110,7 @@ async function main() {
   console.log("Menghapus data lama...");
   await prisma.riwayatKelas.deleteMany();
   await prisma.siswa.deleteMany();
+  await prisma.user.deleteMany();
 
   console.log("Menyisipkan data siswa...");
   await prisma.siswa.createMany({ data: siswaData });
@@ -117,6 +118,22 @@ async function main() {
 
   await prisma.riwayatKelas.createMany({ data: riwayatData });
   console.log(`Riwayat: ${riwayatData.length} baris`);
+
+  // User admin default — password di-hash dengan scrypt (sama dengan lib/auth)
+  const crypto = await import("node:crypto");
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto
+    .scryptSync("admin123", salt, 64)
+    .toString("hex");
+  await prisma.user.create({
+    data: {
+      username: "admin",
+      passwordHash: `${salt}:${hash}`,
+      nama: "Admin Sekolah",
+      role: "ADMIN",
+    },
+  });
+  console.log("User admin dibuat (username: admin, password: admin123)");
 }
 
 main()

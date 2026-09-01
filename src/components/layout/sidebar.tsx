@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   ExternalLink,
   GraduationCap,
   LayoutDashboard,
+  LogOut,
   Menu,
   Upload,
   UserRoundCheck,
@@ -15,6 +16,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { api } from "@/lib/api-client";
+import type { AuthUser } from "./app-shell";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -24,8 +27,21 @@ const NAV_ITEMS = [
   { href: "/alumni", label: "Alumni", icon: UserRoundCheck },
 ] as const;
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarContent({
+  user,
+  onNavigate,
+}: {
+  user?: AuthUser;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await api.post("/api/auth/logout").catch(() => {});
+    router.push("/login");
+    router.refresh();
+  };
 
   return (
     <div className="flex h-full flex-col">
@@ -78,6 +94,33 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </Link>
       </div>
 
+      {user && (
+        <div className="border-t border-surface-100 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700">
+              {user.nama.charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="truncate text-sm font-semibold text-surface-900">
+                {user.nama}
+              </p>
+              <p className="truncate text-[11px] text-surface-500">
+                @{user.username} • {user.role}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Logout"
+              title="Logout"
+              className="flex size-8 shrink-0 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-red-50 hover:text-red-600"
+            >
+              <LogOut className="size-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="px-5 py-4">
         <div className="rounded-xl border border-surface-200 bg-surface-100/60 p-3">
           <p className="text-xs font-semibold text-surface-700">
@@ -92,15 +135,15 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ user }: { user?: AuthUser }) {
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-surface-200 bg-white lg:block">
-      <SidebarContent />
+      <SidebarContent user={user} />
     </aside>
   );
 }
 
-export function MobileSidebar() {
+export function MobileSidebar({ user }: { user?: AuthUser }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -130,7 +173,7 @@ export function MobileSidebar() {
             >
               <X className="size-5" />
             </button>
-            <SidebarContent onNavigate={() => setOpen(false)} />
+            <SidebarContent user={user} onNavigate={() => setOpen(false)} />
           </div>
         </div>
       )}

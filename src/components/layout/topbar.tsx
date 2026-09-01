@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { Bell, Search } from "lucide-react";
 import { MobileSidebar } from "./sidebar";
+import type { AuthUser } from "./app-shell";
 
-export function Topbar() {
+export function Topbar({ user }: { user?: AuthUser }) {
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-surface-200 bg-white/90 px-4 backdrop-blur sm:px-6">
-      <MobileSidebar />
+      <MobileSidebar user={user} />
 
       <div className="relative hidden max-w-md flex-1 sm:block">
         <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-surface-500" />
